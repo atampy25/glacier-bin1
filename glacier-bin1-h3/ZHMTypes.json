@@ -2576,7 +2576,8 @@
 				{ "name": "eAVV_ET_GREENTINY", "value": 592 },
 				{ "name": "eAVV_ET_SHAMROCK", "value": 593 },
 				{ "name": "eAVV_BRAYDEN", "value": 594 },
-				{ "name": "eAVV_CHASE", "value": 595 }
+				{ "name": "eAVV_CHASE", "value": 595 },
+				{ "name": "eAVV_ET_GROG", "value": 596 }
 			]
 		},
 		{
@@ -7466,7 +7467,8 @@
 				{ "name": "EREQUIREMENT_H3_ET_GREENTINI", "value": 74 },
 				{ "name": "EREQUIREMENT_H3_VANITY_EG04", "value": 75 },
 				{ "name": "EREQUIREMENT_H3_ET_SHAMROCK", "value": 76 },
-				{ "name": "EREQUIREMENT_H3_VANITY_EG05", "value": 77 }
+				{ "name": "EREQUIREMENT_H3_VANITY_EG05", "value": 77 },
+				{ "name": "EREQUIREMENT_H3_VANITY_EG06", "value": 78 }
 			]
 		},
 		{
@@ -19554,7 +19556,7 @@
 		},
 		{
 			"name": "SEscortSituation2SaveData",
-			"size": 160,
+			"size": 168,
 			"alignment": 8,
 			"fields": [
 				{ "name": "m_bActivated", "type": "bool", "offset": 0 },
@@ -19566,17 +19568,18 @@
 				{ "name": "m_vLastPosition", "type": "SVector3", "offset": 8 },
 				{ "name": "m_bFoundDeadTarget", "type": "bool", "offset": 20 },
 				{ "name": "m_nTargetDeadTime", "type": "int64", "offset": 24 },
-				{ "name": "m_bTargetIsMoving", "type": "bool", "offset": 32 },
-				{ "name": "m_eTargetState", "type": "ZEscortSituation2Entity.ETargetState", "offset": 36 },
-				{ "name": "m_eTargetEmotionState", "type": "EActorEmotionState", "offset": 40 },
-				{ "name": "m_eTargetActState", "type": "ZActBehaviorEntity.EState", "offset": 44 },
-				{ "name": "m_fTargetNotMovingTime", "type": "float32", "offset": 48 },
-				{ "name": "m_fTargetAgitationCooldownTimer", "type": "float32", "offset": 52 },
-				{ "name": "m_aAddedActors", "type": "TArray<SEscortSituation2Actors>", "offset": 56 },
-				{ "name": "m_aStates", "type": "TArray<SEscortSituation2ActorStateSaveData>", "offset": 80 },
-				{ "name": "m_aEscortActs", "type": "TArray<uint32>", "offset": 104 },
-				{ "name": "m_aSearchActs", "type": "TArray<uint32>", "offset": 128 },
-				{ "name": "m_rEscortTarget", "type": "uint32", "offset": 152 }
+				{ "name": "m_nBasePriority", "type": "int32", "offset": 32 },
+				{ "name": "m_bTargetIsMoving", "type": "bool", "offset": 36 },
+				{ "name": "m_eTargetState", "type": "ZEscortSituation2Entity.ETargetState", "offset": 40 },
+				{ "name": "m_eTargetEmotionState", "type": "EActorEmotionState", "offset": 44 },
+				{ "name": "m_eTargetActState", "type": "ZActBehaviorEntity.EState", "offset": 48 },
+				{ "name": "m_fTargetNotMovingTime", "type": "float32", "offset": 52 },
+				{ "name": "m_fTargetAgitationCooldownTimer", "type": "float32", "offset": 56 },
+				{ "name": "m_aAddedActors", "type": "TArray<SEscortSituation2Actors>", "offset": 64 },
+				{ "name": "m_aStates", "type": "TArray<SEscortSituation2ActorStateSaveData>", "offset": 88 },
+				{ "name": "m_aEscortActs", "type": "TArray<uint32>", "offset": 112 },
+				{ "name": "m_aSearchActs", "type": "TArray<uint32>", "offset": 136 },
+				{ "name": "m_rEscortTarget", "type": "uint32", "offset": 160 }
 			]
 		},
 		{
