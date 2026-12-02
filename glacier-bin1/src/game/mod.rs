@@ -118,6 +118,43 @@ pub mod h1 {
 		implement!(SBehaviorTreeInfo, "AIBB", "AIBB"),
 		implement!(ecow::EcoString, "ORES", "ORES", true, false)
 	];
+
+	#[cfg(feature = "TEMP")]
+	pub type TEMP = STemplateEntity;
+	#[cfg(feature = "TBLU")]
+	pub type TBLU = STemplateEntityBlueprint;
+	#[cfg(feature = "AIRG")]
+	pub type AIRG = SReasoningGrid;
+	#[cfg(feature = "ASVA")]
+	pub type ASVA = Vec<SPackedAnimSetEntry>;
+	#[cfg(feature = "ATMD")]
+	pub type ATMD = ZAMDTake;
+	#[cfg(feature = "BMSK")]
+	pub type BMSK = Vec<u32>;
+	#[cfg(feature = "VIDB")]
+	pub type VIDB = SVideoDatabaseData;
+	#[cfg(feature = "UICB")]
+	pub type UICB = SControlTypeInfo;
+	#[cfg(feature = "CBLU")]
+	pub type CBLU = SCppEntityBlueprint;
+	#[cfg(feature = "CPPT")]
+	pub type CPPT = SCppEntity;
+	#[cfg(feature = "CRMD")]
+	pub type CRMD = SCrowdMapData;
+	#[cfg(feature = "WSWB")]
+	pub type WSWB = SAudioSwitchGroupData;
+	#[cfg(feature = "WSWB")]
+	pub type DSWB = SAudioSwitchGroupData;
+	#[cfg(feature = "GFXF")]
+	pub type GFXF = SGFxMovieResource;
+	#[cfg(feature = "GIDX")]
+	pub type GIDX = SResourceIndex;
+	#[cfg(feature = "WSGB")]
+	pub type WSGB = SAudioStateGroupData;
+	#[cfg(feature = "ENUM")]
+	pub type ENUM = SEnumType;
+	#[cfg(feature = "AIBB")]
+	pub type AIBB = SBehaviorTreeInfo;
 }
 
 #[cfg(feature = "h2")]
@@ -149,6 +186,45 @@ pub mod h2 {
 		implement!(SBehaviorTreeInfo, "AIBB", "AIBB"),
 		implement!(ecow::EcoString, "ORES", "ORES", true, false)
 	];
+
+	#[cfg(feature = "TEMP")]
+	pub type TEMP = STemplateEntityFactory;
+	#[cfg(feature = "TBLU")]
+	pub type TBLU = STemplateEntityBlueprint;
+	#[cfg(feature = "AIRG")]
+	pub type AIRG = SReasoningGrid;
+	#[cfg(feature = "ASVA")]
+	pub type ASVA = Vec<SPackedAnimSetEntry>;
+	#[cfg(feature = "ATMD")]
+	pub type ATMD = ZAMDTake;
+	#[cfg(feature = "BMSK")]
+	pub type BMSK = Vec<u32>;
+	#[cfg(feature = "VIDB")]
+	pub type VIDB = SVideoDatabaseData;
+	#[cfg(feature = "UICB")]
+	pub type UICB = SControlTypeInfo;
+	#[cfg(feature = "CBLU")]
+	pub type CBLU = SCppEntityBlueprint;
+	#[cfg(feature = "CPPT")]
+	pub type CPPT = SCppEntity;
+	#[cfg(feature = "CRMD")]
+	pub type CRMD = SCrowdMapData;
+	#[cfg(feature = "WSWB")]
+	pub type WSWB = SAudioSwitchGroupData;
+	#[cfg(feature = "WSWB")]
+	pub type DSWB = SAudioSwitchGroupData;
+	#[cfg(feature = "GFXF")]
+	pub type GFXF = SGFxMovieResource;
+	#[cfg(feature = "GIDX")]
+	pub type GIDX = SResourceIndex;
+	#[cfg(feature = "WSGB")]
+	pub type WSGB = SAudioStateGroupData;
+	#[cfg(feature = "ECPB")]
+	pub type ECPB = SExtendedCppEntityBlueprint;
+	#[cfg(feature = "ENUM")]
+	pub type ENUM = SEnumType;
+	#[cfg(feature = "AIBB")]
+	pub type AIBB = SBehaviorTreeInfo;
 }
 
 #[cfg(feature = "h3")]
@@ -182,6 +258,47 @@ pub mod h3 {
 		implement!(SBehaviorTreeInfo, "AIBB", "AIBB"),
 		implement!(ecow::EcoString, "ORES", "ORES", true, false)
 	];
+
+	#[cfg(feature = "TEMP")]
+	pub type TEMP = STemplateEntityFactory;
+	#[cfg(feature = "TBLU")]
+	pub type TBLU = STemplateEntityBlueprint;
+	#[cfg(feature = "AIRG")]
+	pub type AIRG = SReasoningGrid;
+	#[cfg(feature = "ASVA")]
+	pub type ASVA = Vec<SPackedAnimSetEntry>;
+	#[cfg(feature = "ATMD")]
+	pub type ATMD = ZAMDTake;
+	#[cfg(feature = "BMSK")]
+	pub type BMSK = Vec<u32>;
+	#[cfg(feature = "VIDB")]
+	pub type VIDB = SVideoDatabaseData;
+	#[cfg(feature = "UICB")]
+	pub type UICB = SControlTypeInfo;
+	#[cfg(feature = "CBLU")]
+	pub type CBLU = SCppEntityBlueprint;
+	#[cfg(feature = "CPPT")]
+	pub type CPPT = SCppEntity;
+	#[cfg(feature = "CRMD")]
+	pub type CRMD = SCrowdMapData;
+	#[cfg(feature = "WSWB")]
+	pub type WSWB = SAudioSwitchGroupData;
+	#[cfg(feature = "WSWB")]
+	pub type DSWB = SAudioSwitchGroupData;
+	#[cfg(feature = "GFXF")]
+	pub type GFXF = SGFxMovieResource;
+	#[cfg(feature = "GIDX")]
+	pub type GIDX = SResourceIndex;
+	#[cfg(feature = "VOXL")]
+	pub type VOXL = SVoxelSpaceData;
+	#[cfg(feature = "WSGB")]
+	pub type WSGB = SAudioStateGroupData;
+	#[cfg(feature = "ECPB")]
+	pub type ECPB = SExtendedCppEntityBlueprint;
+	#[cfg(feature = "ENUM")]
+	pub type ENUM = SEnumType;
+	#[cfg(feature = "AIBB")]
+	pub type AIBB = SBehaviorTreeInfo;
 }
 
 #[cfg(feature = "fl")]
@@ -189,7 +306,6 @@ pub mod fl {
 	pub use glacier_bin1_fl::*;
 
 	pub static RESOURCES: &[crate::Bin1ResourceDefinition] = &[
-		implement!(Vec<u32>, "BMSK", "BMSK", false, false),
 		implement!(SCppEntityBlueprint, "CBLU", "CBLU"),
 		implement!(SColorPalette, "CLRP", "CLRP"),
 		implement!(SCppEntity, "CPPT", "CPPT"),
@@ -215,4 +331,43 @@ pub mod fl {
 		implement!(Vec<SEnvironmentConfigResource>, "ORES", "ORES"),
 		implement!(ecow::EcoString, "ORES", "ORES", true, false)
 	];
+
+	#[cfg(feature = "CBLU")]
+	pub type CBLU = SCppEntityBlueprint;
+	#[cfg(feature = "CLRP")]
+	pub type CLRP = SColorPalette;
+	#[cfg(feature = "CPPT")]
+	pub type CPPT = SCppEntity;
+	#[cfg(feature = "CRMD")]
+	pub type CRMD = SCrowdMapData;
+	#[cfg(feature = "ECPB")]
+	pub type ECPB = SExtendedCppEntityBlueprint;
+	#[cfg(feature = "ENUM")]
+	pub type ENUM = SEnumType;
+	#[cfg(feature = "GFXA")]
+	pub type GFXA = SGFxAtlas;
+	#[cfg(feature = "GFXF")]
+	pub type GFXF = SGFxMovieResource;
+	#[cfg(feature = "GIDX")]
+	pub type GIDX = SResourceIndex;
+	#[cfg(feature = "KWOR")]
+	pub type KWOR = SSerializedKeyword;
+	#[cfg(feature = "TBLU")]
+	pub type TBLU = STemplateEntityBlueprint;
+	#[cfg(feature = "TDAT")]
+	pub type TDAT = STerrainResource;
+	#[cfg(feature = "TDPK")]
+	pub type TDPK = STerrainDataPackage;
+	#[cfg(feature = "TEMP")]
+	pub type TEMP = STemplateEntity;
+	#[cfg(feature = "UICB")]
+	pub type UICB = SControlTypeInfo;
+	#[cfg(feature = "WEMD")]
+	pub type WEMD = Vec<SAudioEventMetadata>;
+	#[cfg(feature = "WSGB")]
+	pub type WSGB = SAudioStateGroupData;
+	#[cfg(feature = "WSWB")]
+	pub type WSWB = SAudioSwitchGroupData;
+	#[cfg(feature = "WSWB")]
+	pub type DSWB = SAudioSwitchGroupData;
 }
