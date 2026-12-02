@@ -238,8 +238,7 @@ fn process_types(types: Types) -> RustTypes {
 														"SContractConfigResourceEntry",
 														"SVideoDatabaseEntry"
 													]
-													.iter()
-													.any(|&x| x == struct_name) =>
+													.contains(&struct_name) =>
 											{
 												"ZRuntimeResourceIDNoFixup".into()
 											}
@@ -365,6 +364,10 @@ pub fn generate(scope: &mut Scope, types_json: &str, custom_types_json: &str, to
 		let is_variant = is_variant || known_variants.contains(&type_id);
 
 		for RustField { ty, .. } in &fields {
+			if ty == "Vec<ZResourceIDNoFixup>" || ty == "Vec<ZRuntimeResourceIDNoFixup>" {
+				scope.import("glacier_bin1_core::types::resource", "WithoutFixupVec");
+			}
+
 			let mut tys = vec![ty.trim_start_matches("Vec<").trim_end_matches(">")];
 			for ty in tys.clone() {
 				if ty.starts_with('(') {
@@ -398,7 +401,6 @@ pub fn generate(scope: &mut Scope, types_json: &str, custom_types_json: &str, to
 					scope.import("glacier_bin1_core::types::array", "ZHMPtrLen");
 				} else if ty == "ZResourceIDNoFixup" || ty == "ZRuntimeResourceIDNoFixup" {
 					scope.import("glacier_bin1_core::types::resource", "WithoutFixup");
-					scope.import("glacier_bin1_core::types::resource", "WithoutFixupVec");
 				} else if let Some(pos) = structs.iter().position(|x| x.rust_name == *ty) {
 					struct_queue.push_back((structs.remove(pos), is_variant));
 				} else if let Some(pos) = enums.iter().position(|x| x.rust_name == *ty) {
@@ -423,7 +425,9 @@ pub fn generate(scope: &mut Scope, types_json: &str, custom_types_json: &str, to
 			.vis("pub");
 
 		if let Some(alignment) = alignment {
-			cls.r#macro(format!("#[bin1(alignment = {alignment})]"));
+			cls.r#macro(format!("#[bin1(crate = glacier_bin1_core, alignment = {alignment})]"));
+		} else {
+			cls.r#macro("#[bin1(crate = glacier_bin1_core)]");
 		}
 
 		if fields.iter().any(|x| x.ty.starts_with('[')) {

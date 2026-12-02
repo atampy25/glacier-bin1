@@ -1,13 +1,20 @@
+#![cfg(feature = "glacier-commons")]
+
 use std::{
+	collections::HashMap,
 	fs,
 	sync::atomic::{AtomicUsize, Ordering}
 };
 
-use glacier_commons::game_detection::GameInstall;
+use glacier_bin1::Bin1ResourceDefinition;
+use glacier_commons::{game::GlacierGame, game_detection::GameInstall};
 use rayon::iter::{IntoParallelIterator, ParallelIterator};
 use rpkg_rs::resource::{
 	partition_manager::{PartitionManager, PartitionManagerPar},
-	pdefs::{GamePaths, PackageDefinitionSource}
+	pdefs::{
+		GamePaths, PackageDefinitionParser, PackageDefinitionSource, bond_parser::BondParser,
+		h2016_parser::H2016Parser, hm2_parser::HM2Parser, hm3_parser::HM3Parser
+	}
 };
 
 #[static_init::dynamic]
@@ -17,15 +24,31 @@ static GAMES: Vec<GameInstall> = glacier_commons::game_detection::detect_install
 	.filter(|x| {
 		[
 			#[cfg(feature = "h1")]
-			glacier_commons::game::GameVersion::H1,
+			GlacierGame::H1,
 			#[cfg(feature = "h2")]
-			glacier_commons::game::GameVersion::H2,
+			GlacierGame::H2,
 			#[cfg(feature = "h3")]
-			glacier_commons::game::GameVersion::H3
+			GlacierGame::H3,
+			#[cfg(feature = "fl")]
+			GlacierGame::FL
 		]
 		.contains(&x.version)
 	})
 	.collect();
+
+#[static_init::dynamic]
+static BIN1_RESOURCES: HashMap<GlacierGame, &'static [Bin1ResourceDefinition]> = {
+	let mut resources = HashMap::new();
+	#[cfg(feature = "h1")]
+	resources.insert(GlacierGame::H1, glacier_bin1::game::h1::RESOURCES);
+	#[cfg(feature = "h2")]
+	resources.insert(GlacierGame::H2, glacier_bin1::game::h2::RESOURCES);
+	#[cfg(feature = "h3")]
+	resources.insert(GlacierGame::H3, glacier_bin1::game::h3::RESOURCES);
+	#[cfg(feature = "fl")]
+	resources.insert(GlacierGame::FL, glacier_bin1::game::fl::RESOURCES);
+	resources
+};
 
 #[test]
 fn roundtrip_all_resources() {
@@ -36,18 +59,16 @@ fn roundtrip_all_resources() {
 			GamePaths::from_retail_directory(game.path.to_owned()).expect("Couldn't find game paths");
 
 		let mut game_files = PartitionManager::new(game_paths.runtime_path.to_owned(), &{
-			let mut partitions = PackageDefinitionSource::from_version(
-				match game.version {
-					glacier_commons::game::GlacierGame::H1 => rpkg_rs::WoaVersion::HM2016,
-					glacier_commons::game::GlacierGame::H2 => rpkg_rs::WoaVersion::HM2,
-					glacier_commons::game::GlacierGame::H3 => rpkg_rs::WoaVersion::HM3,
-					_ => unreachable!()
-				},
-				fs::read(game_paths.runtime_path.join("packagedefinition.txt"))
-					.expect("Couldn't read packagedefinition")
-			)
-			.read()
-			.expect("Couldn't parse packagedefinition");
+			let pdef = fs::read(game_paths.runtime_path.join("packagedefinition.txt"))
+				.expect("Couldn't read packagedefinition");
+
+			let mut partitions = match game.version {
+				GlacierGame::H1 => H2016Parser::parse(&pdef),
+				GlacierGame::H2 => HM2Parser::parse(&pdef),
+				GlacierGame::H3 => HM3Parser::parse(&pdef),
+				GlacierGame::FL => BondParser::parse(&pdef)
+			}
+			.unwrap();
 
 			for partition in &mut partitions {
 				partition.set_max_patch_level(9);
@@ -74,54 +95,20 @@ fn roundtrip_all_resources() {
 
 			println!("Testing partition {partition_name}: 0/{total}");
 			resources.into_par_iter().for_each(|(info, _)| {
-				if ![
-					#[cfg(feature = "AIBB")]
-					"AIBB",
-					#[cfg(feature = "AIRG")]
-					"AIRG",
-					#[cfg(feature = "ASVA")]
-					"ASVA",
-					#[cfg(feature = "ATMD")]
-					"ATMD",
-					#[cfg(feature = "BMSK")]
-					"BMSK",
-					#[cfg(feature = "CBLU")]
-					"CBLU",
-					#[cfg(feature = "CPPT")]
-					"CPPT",
-					#[cfg(feature = "CRMD")]
-					"CRMD",
-					#[cfg(feature = "ECPB")]
-					"ECPB",
-					#[cfg(feature = "ENUM")]
-					"ENUM",
-					#[cfg(feature = "GFXF")]
-					"GFXF",
-					#[cfg(feature = "GIDX")]
-					"GIDX",
-					#[cfg(feature = "TEMP")]
-					"TEMP",
-					#[cfg(feature = "TBLU")]
-					"TBLU",
-					#[cfg(feature = "UICB")]
-					"UICB",
-					#[cfg(feature = "WSGB")]
-					"WSGB",
-					#[cfg(feature = "WSWB")]
-					"WSWB",
-					#[cfg(feature = "WSWB")]
-					"DSWB",
-					""
-				]
-				.into_iter()
-				.any(|x| x == info.data_type())
-				{
+				let Some(def) = BIN1_RESOURCES
+					.get(&game.version)
+					.iter()
+					.copied()
+					.copied()
+					.flatten()
+					.find(|x| x.resource_type != "ORES" && x.resource_type == info.data_type())
+				else {
 					let progress = progress.fetch_add(1, Ordering::Relaxed) + 1;
 					if progress.is_multiple_of(total / 10) {
 						println!("Testing partition {partition_name}: {progress}/{total}");
 					}
 					return;
-				}
+				};
 
 				let data = partition
 					.read_resource(info.rrid())
@@ -129,139 +116,22 @@ fn roundtrip_all_resources() {
 
 				let initial_size = data.len();
 
-				#[allow(unused_macros)]
-				macro_rules! roundtrip {
-					($data:expr, $round:literal, $h1_ty:ty, $h2_ty:ty, $h3_ty:ty) => {
-						match game.version {
-							#[cfg(feature = "h1")]
-							glacier_commons::game::GameVersion::H1 => {
-								#[allow(unused_imports)]
-								use glacier_bin1::game::h1::*;
-								glacier_bin1::serialize(&glacier_bin1::deserialize::<$h1_ty>(&$data).unwrap_or_else(
-									|e| {
-										panic!(
-											"Couldn't deserialize {} data for {}.{} in {partition_name}: {e}",
-											$round,
-											info.rrid().to_hex_string(),
-											info.data_type()
-										)
-									}
-								))
-								.unwrap_or_else(|e| {
-									panic!(
-										"Couldn't serialize deserialized resource for {}.{} in {partition_name}: {e}",
-										info.rrid().to_hex_string(),
-										info.data_type()
-									)
-								})
-							}
-
-							#[cfg(feature = "h2")]
-							glacier_commons::game::GameVersion::H2 => {
-								#[allow(unused_imports)]
-								use glacier_bin1::game::h2::*;
-								glacier_bin1::serialize(&glacier_bin1::deserialize::<$h2_ty>(&$data).unwrap_or_else(
-									|e| {
-										panic!(
-											"Couldn't deserialize {} data for {}.{} in {partition_name}: {e}",
-											$round,
-											info.rrid().to_hex_string(),
-											info.data_type()
-										)
-									}
-								))
-								.unwrap_or_else(|e| {
-									panic!(
-										"Couldn't serialize deserialized resource for {}.{} in {partition_name}: {e}",
-										info.rrid().to_hex_string(),
-										info.data_type()
-									)
-								})
-							}
-
-							#[cfg(feature = "h3")]
-							glacier_commons::game::GameVersion::H3 => {
-								#[allow(unused_imports)]
-								use glacier_bin1::game::h3::*;
-								glacier_bin1::serialize(&glacier_bin1::deserialize::<$h3_ty>(&$data).unwrap_or_else(
-									|e| {
-										panic!(
-											"Couldn't deserialize {} data for {}.{} in {partition_name}: {e}",
-											$round,
-											info.rrid().to_hex_string(),
-											info.data_type()
-										)
-									}
-								))
-								.unwrap_or_else(|e| {
-									panic!(
-										"Couldn't serialize deserialized resource for {}.{} in {partition_name}: {e}",
-										info.rrid().to_hex_string(),
-										info.data_type()
-									)
-								})
-							}
-
-							_ => panic!("Unsupported game version")
-						}
-					};
-
-					($data:expr, $round:literal, $ty:ty) => {
-						roundtrip!($data, $round, $ty, $ty, $ty)
-					};
-				}
-
-				let data = match info.data_type().as_str() {
-					#[cfg(feature = "AIBB")]
-					"AIBB" => roundtrip!(data, "original", SBehaviorTreeInfo),
-					#[cfg(feature = "AIRG")]
-					"AIRG" => roundtrip!(data, "original", SReasoningGrid),
-					#[cfg(feature = "ASVA")]
-					"ASVA" => roundtrip!(data, "original", Vec<SPackedAnimSetEntry>),
-					#[cfg(feature = "ATMD")]
-					"ATMD" => roundtrip!(data, "original", ZAMDTake),
-					#[cfg(feature = "BMSK")]
-					"BMSK" => roundtrip!(data, "original", Vec<u32>),
-					#[cfg(feature = "CBLU")]
-					"CBLU" => roundtrip!(data, "original", SCppEntityBlueprint),
-					#[cfg(feature = "CPPT")]
-					"CPPT" => roundtrip!(data, "original", SCppEntity),
-					#[cfg(feature = "CRMD")]
-					"CRMD" => roundtrip!(data, "original", SCrowdMapData),
-					#[cfg(feature = "ECPB")]
-					"ECPB" => roundtrip!(
-						data,
-						"original",
-						(),
-						SExtendedCppEntityBlueprint,
-						SExtendedCppEntityBlueprint
-					),
-					#[cfg(feature = "ENUM")]
-					"ENUM" => roundtrip!(data, "original", SEnumType),
-					#[cfg(feature = "GFXF")]
-					"GFXF" => roundtrip!(data, "original", SGFxMovieResource),
-					#[cfg(feature = "GIDX")]
-					"GIDX" => roundtrip!(data, "original", SResourceIndex),
-					#[cfg(feature = "TEMP")]
-					"TEMP" => roundtrip!(
-						data,
-						"original",
-						STemplateEntity,
-						STemplateEntityFactory,
-						STemplateEntityFactory
-					),
-					#[cfg(feature = "TBLU")]
-					"TBLU" => roundtrip!(data, "original", STemplateEntityBlueprint),
-					#[cfg(feature = "UICB")]
-					"UICB" => roundtrip!(data, "original", SControlTypeInfo),
-					#[cfg(feature = "WSGB")]
-					"WSGB" => roundtrip!(data, "original", SAudioStateGroupData),
-					#[cfg(feature = "WSWB")]
-					"WSWB" => roundtrip!(data, "original", SAudioSwitchGroupData),
-					#[cfg(feature = "WSWB")]
-					"DSWB" => roundtrip!(data, "original", SAudioSwitchGroupData),
-					_ => data
-				};
+				let data = (def.deserialize)(&data)
+					.unwrap_or_else(|e| {
+						panic!(
+							"Couldn't deserialize original data for {}.{} in {partition_name}: {e}",
+							info.rrid().to_hex_string(),
+							info.data_type()
+						)
+					})
+					.serialize()
+					.unwrap_or_else(|e| {
+						panic!(
+							"Couldn't serialize deserialized resource for {}.{} in {partition_name}: {e}",
+							info.rrid().to_hex_string(),
+							info.data_type()
+						)
+					});
 
 				if data.len() > initial_size {
 					println!(
@@ -271,57 +141,22 @@ fn roundtrip_all_resources() {
 					);
 				}
 
-				let second_data = match info.data_type().as_str() {
-					#[cfg(feature = "AIBB")]
-					"AIBB" => roundtrip!(data, "roundtripped", SBehaviorTreeInfo),
-					#[cfg(feature = "AIRG")]
-					"AIRG" => roundtrip!(data, "roundtripped", SReasoningGrid),
-					#[cfg(feature = "ASVA")]
-					"ASVA" => roundtrip!(data, "roundtripped", Vec<SPackedAnimSetEntry>),
-					#[cfg(feature = "ATMD")]
-					"ATMD" => roundtrip!(data, "roundtripped", ZAMDTake),
-					#[cfg(feature = "BMSK")]
-					"BMSK" => roundtrip!(data, "roundtripped", Vec<u32>),
-					#[cfg(feature = "CBLU")]
-					"CBLU" => roundtrip!(data, "roundtripped", SCppEntityBlueprint),
-					#[cfg(feature = "CPPT")]
-					"CPPT" => roundtrip!(data, "roundtripped", SCppEntity),
-					#[cfg(feature = "CRMD")]
-					"CRMD" => roundtrip!(data, "roundtripped", SCrowdMapData),
-					#[cfg(feature = "ECPB")]
-					"ECPB" => roundtrip!(
-						data,
-						"roundtripped",
-						(),
-						SExtendedCppEntityBlueprint,
-						SExtendedCppEntityBlueprint
-					),
-					#[cfg(feature = "ENUM")]
-					"ENUM" => roundtrip!(data, "roundtripped", SEnumType),
-					#[cfg(feature = "GFXF")]
-					"GFXF" => roundtrip!(data, "roundtripped", SGFxMovieResource),
-					#[cfg(feature = "GIDX")]
-					"GIDX" => roundtrip!(data, "roundtripped", SResourceIndex),
-					#[cfg(feature = "TEMP")]
-					"TEMP" => roundtrip!(
-						data,
-						"roundtripped",
-						STemplateEntity,
-						STemplateEntityFactory,
-						STemplateEntityFactory
-					),
-					#[cfg(feature = "TBLU")]
-					"TBLU" => roundtrip!(data, "roundtripped", STemplateEntityBlueprint),
-					#[cfg(feature = "UICB")]
-					"UICB" => roundtrip!(data, "roundtripped", SControlTypeInfo),
-					#[cfg(feature = "WSGB")]
-					"WSGB" => roundtrip!(data, "roundtripped", SAudioStateGroupData),
-					#[cfg(feature = "WSWB")]
-					"WSWB" => roundtrip!(data, "roundtripped", SAudioSwitchGroupData),
-					#[cfg(feature = "WSWB")]
-					"DSWB" => roundtrip!(data, "roundtripped", SAudioSwitchGroupData),
-					_ => data.to_owned()
-				};
+				let second_data = (def.deserialize)(&data)
+					.unwrap_or_else(|e| {
+						panic!(
+							"Couldn't deserialize roundtripped data for {}.{} in {partition_name}: {e}",
+							info.rrid().to_hex_string(),
+							info.data_type()
+						)
+					})
+					.serialize()
+					.unwrap_or_else(|e| {
+						panic!(
+							"Couldn't serialize deserialized resource for {}.{} in {partition_name}: {e}",
+							info.rrid().to_hex_string(),
+							info.data_type()
+						)
+					});
 
 				assert!(
 					data == second_data,

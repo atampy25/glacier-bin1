@@ -520,6 +520,7 @@ submit!(Runtime_ZResourceID);
 submit!(ZRuntimeResourceID);
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Bin1Serialize, Bin1Deserialize, Facet)]
+#[bin1(crate = glacier_bin1_core)]
 pub struct SEntityTemplateProperty {
 	#[serde(rename = "nPropertyID")]
 	#[facet(rename = "nPropertyID")]

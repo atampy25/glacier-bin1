@@ -6,7 +6,7 @@ use syn::{PathArguments, Type};
 #[derive(FromMeta)]
 #[darling(default, derive_syn_parse)]
 struct Bin1RootAttrs {
-	#[darling(rename = "crate", default = || syn::parse_str("::glacier_bin1_core").unwrap())]
+	#[darling(rename = "crate", default = || syn::parse_str("::glacier_bin1").unwrap())]
 	crate_path: syn::Path,
 
 	alignment: Option<usize>
@@ -15,7 +15,7 @@ struct Bin1RootAttrs {
 impl Default for Bin1RootAttrs {
 	fn default() -> Self {
 		Self {
-			crate_path: syn::parse_str("::glacier_bin1_core").unwrap(),
+			crate_path: syn::parse_str("::glacier_bin1").unwrap(),
 			alignment: None
 		}
 	}
