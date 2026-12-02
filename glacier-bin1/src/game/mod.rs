@@ -1,6 +1,7 @@
 #[cfg(all(feature = "TEMP", feature = "TBLU"))]
 pub mod conversion;
 
+#[cfg(feature = "glacier-commons")]
 macro_rules! implement_trait {
 	($ty:ty, $res_ty:literal) => {
 		#[allow(non_local_definitions)]
@@ -20,6 +21,7 @@ macro_rules! implement_trait {
 	};
 }
 
+#[cfg(feature = "glacier-commons")]
 macro_rules! implement {
 	($ty:ty, $res_ty:literal, $feature:literal) => {
 		#[cfg(feature = $feature)]
@@ -84,9 +86,11 @@ macro_rules! implement {
 	};
 }
 
+#[cfg(feature = "glacier-commons")]
 #[cfg(feature = "BMSK")]
 implement_trait!(Vec<u32>, "BMSK");
 
+#[cfg(feature = "glacier-commons")]
 #[cfg(feature = "ORES")]
 implement_trait!(ecow::EcoString, "ORES");
 
@@ -94,6 +98,7 @@ implement_trait!(ecow::EcoString, "ORES");
 pub mod h1 {
 	pub use glacier_bin1_h1::*;
 
+	#[cfg(feature = "glacier-commons")]
 	pub static RESOURCES: &[crate::Bin1ResourceDefinition] = &[
 		implement!(STemplateEntity, "TEMP", "TEMP"),
 		implement!(STemplateEntityBlueprint, "TBLU", "TBLU"),
@@ -161,6 +166,7 @@ pub mod h1 {
 pub mod h2 {
 	pub use glacier_bin1_h2::*;
 
+	#[cfg(feature = "glacier-commons")]
 	pub static RESOURCES: &[crate::Bin1ResourceDefinition] = &[
 		implement!(STemplateEntityFactory, "TEMP", "TEMP"),
 		implement!(STemplateEntityBlueprint, "TBLU", "TBLU"),
@@ -231,6 +237,7 @@ pub mod h2 {
 pub mod h3 {
 	pub use glacier_bin1_h3::*;
 
+	#[cfg(feature = "glacier-commons")]
 	pub static RESOURCES: &[crate::Bin1ResourceDefinition] = &[
 		implement!(STemplateEntityFactory, "TEMP", "TEMP"),
 		implement!(STemplateEntityBlueprint, "TBLU", "TBLU"),
@@ -305,6 +312,7 @@ pub mod h3 {
 pub mod fl {
 	pub use glacier_bin1_fl::*;
 
+	#[cfg(feature = "glacier-commons")]
 	pub static RESOURCES: &[crate::Bin1ResourceDefinition] = &[
 		implement!(SCppEntityBlueprint, "CBLU", "CBLU"),
 		implement!(SColorPalette, "CLRP", "CLRP"),
@@ -319,7 +327,7 @@ pub mod fl {
 		implement!(STemplateEntityBlueprint, "TBLU", "TBLU"),
 		implement!(STerrainResource, "TDAT", "TDAT"),
 		implement!(STerrainDataPackage, "TDPK", "TDPK"),
-		implement!(STemplateEntity, "TEMP", "TEMP"),
+		implement!(STemplateEntityFactory, "TEMP", "TEMP"),
 		implement!(SControlTypeInfo, "UICB", "UICB"),
 		implement!(Vec<SAudioEventMetadata>, "WEMD", "WEMD"),
 		implement!(SAudioStateGroupData, "WSGB", "WSGB"),
@@ -359,7 +367,7 @@ pub mod fl {
 	#[cfg(feature = "TDPK")]
 	pub type TDPK = STerrainDataPackage;
 	#[cfg(feature = "TEMP")]
-	pub type TEMP = STemplateEntity;
+	pub type TEMP = STemplateEntityFactory;
 	#[cfg(feature = "UICB")]
 	pub type UICB = SControlTypeInfo;
 	#[cfg(feature = "WEMD")]
