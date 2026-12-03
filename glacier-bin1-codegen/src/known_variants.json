@@ -79,6 +79,8 @@
 	"SVehicleGearData",
 	"SVehicleSurfaceDrag",
 	"SVirtualCameraShakeProceduralConfig",
+	"SVoxelSpaceBakeOptions",
+	"SVoxelSpaceORCAOptions",
 	"SWorldSpaceSettings",
 	"ZAnimationPreviousActIdentifierControlParametersTranslationEntity.SControlParametersTranslation",
 	"ZAudioSettingsEntity.SBlendRangeType",
@@ -133,6 +135,5 @@
 	"ZUILensDistortionManagerEntity.SLensDistortionSetup",
 	"ZUILensDistortionManagerEntity.SPlayerVelocityDistortion",
 	"ZUILensDistortionManagerEntity.SPlayerVelocitySetup",
-	"ZVirtualCameraBehaviorPlayerInputEntity.SMapping",
-	"SVoxelSpaceBakeOptions"
+	"ZVirtualCameraBehaviorPlayerInputEntity.SMapping"
 ]
