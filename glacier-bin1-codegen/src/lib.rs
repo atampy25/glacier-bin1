@@ -437,6 +437,8 @@ pub fn generate(scope: &mut Scope, types_json: &str, custom_types_json: &str, to
 		// Need to use macro instead of derive to ensure serde derives are under serde_as
 		cls.r#macro("#[derive(serde::Serialize, serde::Deserialize)]");
 
+		cls.r#macro(format!(r#"#[facet(rename = "{type_id}")]"#));
+
 		for RustField {
 			rust_name,
 			field_name,
@@ -506,7 +508,7 @@ pub fn generate(scope: &mut Scope, types_json: &str, custom_types_json: &str, to
 		};
 
 		scope.raw(format!(
-			r#"define_enum!({repr_ty}, {rust_name} {{ {} }});"#,
+			r#"define_enum!({repr_ty}, "{type_id}", {rust_name} {{ {} }});"#,
 			values
 				.iter()
 				.map(

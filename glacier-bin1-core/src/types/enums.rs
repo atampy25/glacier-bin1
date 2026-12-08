@@ -3,8 +3,9 @@ pub use crate::__define_enum as define_enum;
 #[doc(hidden)]
 #[macro_export]
 macro_rules! __define_enum {
-	($ty:ty, $name:ident { $($rust_variant:ident => $orig_variant:ident = $value:expr),+ }) => {
+	($ty:ty, $type_id:literal, $name:ident { $($rust_variant:ident => $orig_variant:ident = $value:expr),+ }) => {
 		#[derive(facet::Facet, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+		#[facet(rename = $type_id)]
 		pub struct $name(pub $ty);
 
 		#[allow(non_upper_case_globals)]
