@@ -147,7 +147,12 @@ macro_rules! __define_enum {
 						where
 							E: serde::de::Error,
 						{
-							Self::Value::from_name(value).ok_or_else(|| E::custom(format!("unknown variant {value}")))
+							let mut val = Self::Value::from_name(value);
+							if val.is_none() {
+								std::hint::cold_path();
+								val = Self::Value::from_rust_name(value);
+							}
+							val.ok_or_else(|| E::custom(format!("unknown variant {value}")))
 						}
 
 						fn visit_i8<E>(self, value: i8) -> Result<Self::Value, E>
