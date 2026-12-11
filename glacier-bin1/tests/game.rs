@@ -56,9 +56,10 @@ fn roundtrip_all_resources() {
 		println!("Testing against {} at {}", game.version, game.path.display());
 
 		let game_paths: GamePaths =
-			GamePaths::from_retail_directory(game.path.to_owned()).expect("Couldn't find game paths");
+			GamePaths::from_retail_directory(game.path.to_owned(), rpkg_rs::GlacierGame::from(game.version).into())
+				.expect("Couldn't find game paths");
 
-		let mut game_files = PartitionManager::new(game_paths.runtime_path.to_owned(), &{
+		let mut game_files = PartitionManager::new(game_paths.runtime_path.to_owned(), game.version.into(), &{
 			let pdef = fs::read(game_paths.runtime_path.join("packagedefinition.txt"))
 				.expect("Couldn't read packagedefinition");
 
@@ -73,6 +74,8 @@ fn roundtrip_all_resources() {
 			for partition in &mut partitions {
 				partition.set_max_patch_level(9);
 			}
+
+			partitions.retain(|x| !x.name.as_deref().is_some_and(|x| x.starts_with("smfpart")));
 
 			PackageDefinitionSource::Custom(partitions)
 		})

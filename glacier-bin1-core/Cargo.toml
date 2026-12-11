@@ -6,30 +6,28 @@ edition = "2024"
 [dependencies]
 glacier-bin1-derive.workspace = true
 
-byteorder = "1.5.0"
-ecow = { version = "0.3.0", features = ["serde"] }
-rand = "0.10.1"
-thiserror = "2.0.15"
-tryvial = "0.2.0"
-serde_json = { version = "1.0.150", features = ["preserve_order"] }
-serde = { version = "1.0.219", features = ["derive"] }
-dynex = "0.1.1"
-dynex_core = "0.1.1"
-static_init = "1.0.4"
-bimap = "0.6.3"
-crc32fast = "1.5.0"
-papaya = "0.2.3"
-serde_with = "3.20.0"
-facet = "0.46.5"
-rapidhash = { version = "4.4.1", features = ["unsafe", "rand"] }
-identity-hash = "0.1.0"
-bstringify = "0.1.2"
+bstringify.workspace = true
+byteorder.workspace = true
+ecow = { workspace = true, features = ["serde"] }
+rand.workspace = true
+thiserror.workspace = true
+serde_json = { workspace = true, features = ["preserve_order"] }
+serde = { workspace = true, features = ["derive"] }
+dynex.workspace = true
+dynex_core.workspace = true
+static_init.workspace = true
+crc32fast.workspace = true
+papaya.workspace = true
+serde_with.workspace = true
+facet.workspace = true
+rapidhash = { workspace = true, features = ["unsafe", "rand"] }
+identity-hash.workspace = true
 
-tracing = { version = "0.1.41", optional = true }
+tracing = { workspace = true, optional = true }
 
 [build-dependencies]
-anyhow = "1.0.100"
-crc32fast = "1.5.0"
+anyhow.workspace = true
+crc32fast.workspace = true
 
 [features]
 # Crate features

@@ -1,7 +1,5 @@
 use std::sync::Arc;
 
-use tryvial::try_fn;
-
 use crate::{
 	de::{Bin1Deserialize, Bin1Deserializer, Bin1Sized, DeserializeError},
 	ser::Aligned
@@ -65,15 +63,14 @@ impl<T> Bin1Sized for Option<Arc<T>> {
 }
 
 impl<T: Bin1Deserialize + 'static + Send + Sync> Bin1Deserialize for Option<Arc<T>> {
-	#[try_fn]
 	fn read(de: &mut Bin1Deserializer) -> Result<Self, DeserializeError> {
 		let ptr = de.read_u64()?;
 
 		if ptr == u64::MAX {
-			None
+			Ok(None)
 		} else {
 			de.seek_relative(-8)?;
-			Some(de.read_pointer(T::read)?)
+			Ok(Some(de.read_pointer(T::read)?))
 		}
 	}
 }

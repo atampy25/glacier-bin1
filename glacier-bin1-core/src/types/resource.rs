@@ -1,6 +1,5 @@
 use facet::Facet;
 use serde::{Deserialize, Serialize};
-use tryvial::try_fn;
 
 use crate::{
 	de::{Bin1Deserialize, Bin1Deserializer, Bin1Sized, DeserializeError},
@@ -52,11 +51,10 @@ impl Bin1Sized for ZResourceID {
 }
 
 impl Bin1Deserialize for ZResourceID {
-	#[try_fn]
 	fn read(de: &mut Bin1Deserializer) -> Result<Self, DeserializeError> {
 		let id_high = u32::read(de)?;
 		let id_low = u32::read(de)?;
-		Self { id_high, id_low }
+		Ok(Self { id_high, id_low })
 	}
 }
 
@@ -105,11 +103,10 @@ impl Bin1Sized for ZRuntimeResourceID {
 }
 
 impl Bin1Deserialize for ZRuntimeResourceID {
-	#[try_fn]
 	fn read(de: &mut Bin1Deserializer) -> Result<Self, DeserializeError> {
 		let id_high = u32::read(de)?;
 		let id_low = u32::read(de)?;
-		Self { id_high, id_low }
+		Ok(Self { id_high, id_low })
 	}
 }
 
@@ -214,11 +211,10 @@ pub mod WithoutFixup {
 	}
 
 	impl<T: ResourceID> Bin1Deserialize for De<T> {
-		#[tryvial::try_fn]
 		fn read(de: &mut crate::de::Bin1Deserializer) -> Result<Self, crate::de::DeserializeError> {
 			let id_high = u32::read(de)?;
 			let id_low = u32::read(de)?;
-			De(T::from_high_low(id_high, id_low))
+			Ok(De(T::from_high_low(id_high, id_low)))
 		}
 	}
 }
@@ -250,7 +246,6 @@ pub mod WithoutFixupVec {
 			Self::ALIGNMENT
 		}
 
-		#[tryvial::try_fn]
 		fn write(&self, ser: &mut Bin1Serializer) -> Result<(), SerializeError> {
 			if self.0.is_empty() {
 				#[cfg(feature = "debug-log")]
@@ -299,9 +294,10 @@ pub mod WithoutFixupVec {
 					ser.write_pointer(end_id); // allocation end, which in serialisation/deserialisation is the same as the end
 				}
 			}
+
+			Ok(())
 		}
 
-		#[tryvial::try_fn]
 		fn resolve(&self, ser: &mut Bin1Serializer) -> Result<(), SerializeError> {
 			if self.0.is_empty() {
 				return Ok(());
@@ -340,6 +336,8 @@ pub mod WithoutFixupVec {
 						.as_slice()
 				)?;
 			}
+
+			Ok(())
 		}
 	}
 
@@ -366,12 +364,11 @@ pub mod WithoutFixupVec {
 	}
 
 	impl<T: ResourceID + From<super::WithoutFixup::De<T>>> Bin1Deserialize for De<T> {
-		#[tryvial::try_fn]
 		fn read(de: &mut crate::de::Bin1Deserializer) -> Result<Self, crate::de::DeserializeError> {
-			De(Vec::<super::WithoutFixup::De<T>>::read(de)?
+			Ok(De(Vec::<super::WithoutFixup::De<T>>::read(de)?
 				.into_iter()
 				.map(|x| x.into())
-				.collect())
+				.collect()))
 		}
 	}
 }
@@ -421,10 +418,9 @@ impl Bin1Sized for TResourcePtr {
 }
 
 impl Bin1Deserialize for TResourcePtr {
-	#[try_fn]
 	fn read(de: &mut Bin1Deserializer) -> Result<Self, DeserializeError> {
 		let id_high = u32::read(de)?;
 		let id_low = u32::read(de)?;
-		Self { id_high, id_low }
+		Ok(Self { id_high, id_low })
 	}
 }

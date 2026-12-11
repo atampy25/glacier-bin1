@@ -7,9 +7,7 @@ use std::{
 
 use ecow::EcoString;
 use facet::Facet;
-use polonius_the_crab::{polonius, polonius_return};
 use serde::{Deserialize, Serialize, de::DeserializeOwned, ser::SerializeStruct};
-use tryvial::try_fn;
 
 use glacier_bin1_core::{
 	de::{Bin1Deserialize, Bin1Deserializer, Bin1Sized, DeserializeError},
@@ -267,15 +265,12 @@ impl Deref for ZVariant {
 
 impl DerefMut for ZVariant {
 	fn deref_mut(&mut self) -> &mut Self::Target {
-		let mut s = self;
-		polonius!(|s| -> &'polonius mut Self::Target {
-			if let Some(value) = Arc::get_mut(&mut s.value) {
-				polonius_return!(value)
-			}
-		});
+		if let Some(value) = Arc::get_mut(&mut self.value) {
+			return value;
+		}
 
-		s.value = s.value.clone_underlying();
-		Arc::get_mut(&mut s.value).expect("Exclusive access to new Arc is unavailable")
+		self.value = self.value.clone_underlying();
+		Arc::get_mut(&mut self.value).expect("Exclusive access to new Arc is unavailable")
 	}
 }
 
@@ -345,19 +340,18 @@ impl Bin1Sized for ZVariant {
 }
 
 impl Bin1Deserialize for ZVariant {
-	#[try_fn]
 	fn read(de: &mut Bin1Deserializer) -> Result<Self, DeserializeError> {
 		let type_id = de.read_type()?;
 
 		if type_id == "void" {
 			de.seek_relative(8)?; // skip pointer
-			Self::new(())
+			Ok(Self::new(()))
 		} else {
 			let deserializer = DESERIALIZERS
 				.get(type_id)
 				.ok_or_else(|| DeserializeError::UnknownType(type_id.into()))?;
 
-			de.read_variant_ptr(|de| deserializer.deserialize_bin1(de))?.into()
+			Ok(de.read_variant_ptr(|de| deserializer.deserialize_bin1(de))?.into())
 		}
 	}
 }

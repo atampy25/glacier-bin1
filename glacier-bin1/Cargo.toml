@@ -10,25 +10,21 @@ glacier-bin1-h2 = { workspace = true, optional = true }
 glacier-bin1-h3 = { workspace = true, optional = true }
 glacier-bin1-fl = { workspace = true, optional = true }
 
-ecow = { version = "0.3.0", features = ["serde"] }
-thiserror = "2.0.15"
-tryvial = "0.2.0"
-serde_json = { version = "1.0.150", features = ["preserve_order"] }
-facet = "0.46.5"
+ecow = { workspace = true, features = ["serde"] }
+thiserror.workspace = true
+serde_json = { workspace = true, features = ["preserve_order"] }
+facet.workspace = true
 
-tracing = { version = "0.1.41", optional = true }
+tracing = { workspace = true, optional = true }
 
-glacier-commons = { git = "https://github.com/atampy25/glacier-commons", optional = true }
+glacier-commons = { workspace = true, optional = true }
 
 [dev-dependencies]
-glacier-commons = { git = "https://github.com/atampy25/glacier-commons", features = [
-    "game-detection",
-    "rpkg-rs-1",
-] }
-static_init = "1.0.4"
-rpkg-rs = "1.4.0"
-rayon = "1.12.0"
-glacier-ini = "1.0.0"
+glacier-commons = { workspace = true, features = ["game-detection", "rpkg-rs"] }
+static_init.workspace = true
+rpkg-rs.workspace = true
+rayon.workspace = true
+glacier-ini.workspace = true
 
 [features]
 # Games

@@ -7,9 +7,9 @@ edition = "2024"
 proc-macro = true
 
 [dependencies]
-syn = "2.0.105"
-quote = "1.0.40"
-darling = "0.23.0"
+syn.workspace = true
+quote.workspace = true
+darling.workspace = true
 
 [features]
 debug-log = []

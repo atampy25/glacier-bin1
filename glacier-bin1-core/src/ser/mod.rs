@@ -1,7 +1,6 @@
 use std::{borrow::Cow, collections::HashMap, fmt::Debug};
 
 use thiserror::Error;
-use tryvial::try_fn;
 
 pub mod impls;
 
@@ -222,7 +221,6 @@ impl Bin1Serializer {
 		self.write_unaligned(&low.to_le_bytes());
 	}
 
-	#[try_fn]
 	#[cfg_attr(feature = "tracing", tracing::instrument(skip_all))]
 	pub fn finalise(mut self) -> Result<Vec<u8>, SerializeError> {
 		for offset in &self.pointers {
@@ -325,7 +323,7 @@ impl Bin1Serializer {
 			self.buffer[segment_start - 4..segment_start].copy_from_slice(&(segment_len as u32).to_le_bytes());
 		}
 
-		self.buffer
+		Ok(self.buffer)
 	}
 
 	pub fn serialize(mut self, value: &impl Bin1Serialize) -> Result<Vec<u8>, SerializeError> {

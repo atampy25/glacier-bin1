@@ -8,7 +8,6 @@ use std::{
 use ecow::EcoString;
 use facet::Facet;
 use serde::{Deserialize, Serialize};
-use tryvial::try_fn;
 
 pub use crate::__impl_variant as impl_variant;
 use crate::{
@@ -337,9 +336,9 @@ impl Bin1Serialize for TypeID {
 		Self::ALIGNMENT
 	}
 
-	#[try_fn]
 	fn write(&self, ser: &mut Bin1Serializer) -> Result<(), SerializeError> {
 		ser.write_type(Cow::Owned(self.0.to_owned().into()));
+		Ok(())
 	}
 }
 
@@ -348,8 +347,7 @@ impl Bin1Sized for TypeID {
 }
 
 impl Bin1Deserialize for TypeID {
-	#[try_fn]
 	fn read(de: &mut Bin1Deserializer) -> Result<Self, DeserializeError> {
-		Self(de.read_type()?.into())
+		Ok(Self(de.read_type()?.into()))
 	}
 }

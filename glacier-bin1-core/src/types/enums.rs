@@ -120,7 +120,7 @@ macro_rules! __define_enum {
 			where
 				S: serde::Serializer,
 			{
-				if let Some(name) = self.variant_name() {
+				if serializer.is_human_readable() && let Some(name) = self.variant_name() {
 					serializer.serialize_str(name)
 				} else {
 					serializer.serialize_i64(self.0 as i64)

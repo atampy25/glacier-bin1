@@ -12,6 +12,7 @@ pub fn main() -> Result<()> {
 	let mut fl = Scope::new();
 
 	generate(
+		true,
 		&mut fl,
 		&fs::read_to_string("ZHMTypes.json")?,
 		&fs::read_to_string("CustomTypes.json")?,

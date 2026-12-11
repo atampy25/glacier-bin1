@@ -7,28 +7,26 @@ edition = "2024"
 glacier-bin1-core.workspace = true
 glacier-bin1-derive.workspace = true
 
-ecow = { version = "0.3.0", features = ["serde"] }
-tryvial = "0.2.0"
-serde_json = { version = "1.0.150", features = ["preserve_order"] }
-serde = { version = "1.0.219", features = ["derive"] }
-dynex = "0.1.1"
-dynex_core = "0.1.1"
-static_init = "1.0.4"
-polonius-the-crab = "0.5.0"
-papaya = "0.2.3"
-linkme = "0.3.33"
-mident = "0.0.1"
-serde_with = "3.20.0"
-facet = "0.46.5"
-equivalent = "1.0.2"
-rapidhash = { version = "4.4.1", features = ["unsafe", "rand"] }
-serde_json_borrow = "0.9.0"
+ecow = { workspace = true, features = ["serde"] }
+serde_json = { workspace = true, features = ["preserve_order"] }
+serde = { workspace = true, features = ["derive"] }
+dynex.workspace = true
+dynex_core.workspace = true
+static_init.workspace = true
+papaya.workspace = true
+linkme.workspace = true
+mident.workspace = true
+serde_with.workspace = true
+facet.workspace = true
+equivalent.workspace = true
+rapidhash = { workspace = true, features = ["unsafe", "rand"] }
+serde_json_borrow.workspace = true
 
 [build-dependencies]
 glacier-bin1-codegen.workspace = true
 
-anyhow = "1.0.100"
-codegen = "0.3.0"
+anyhow.workspace = true
+codegen.workspace = true
 
 [features]
 # Resource types

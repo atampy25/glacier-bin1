@@ -9,6 +9,7 @@ struct Bin1RootAttrs {
 	#[darling(rename = "crate", default = || syn::parse_str("::glacier_bin1").unwrap())]
 	crate_path: syn::Path,
 
+	inline_arrays: Option<bool>,
 	alignment: Option<usize>
 }
 
@@ -16,6 +17,7 @@ impl Default for Bin1RootAttrs {
 	fn default() -> Self {
 		Self {
 			crate_path: syn::parse_str("::glacier_bin1").unwrap(),
+			inline_arrays: None,
 			alignment: None
 		}
 	}
@@ -237,6 +239,14 @@ pub fn derive_serialize(input: TokenStream) -> TokenStream {
 		_ => quote! {}
 	};
 
+	let configure_serializer = if let Some(inline_arrays) = root_attrs.inline_arrays {
+		quote! {
+			ser.with_inline_arrays(#inline_arrays);
+		}
+	} else {
+		quote! {}
+	};
+
 	let expanded = quote! {
 		impl #crate_path::ser::Aligned for #name {
 			const ALIGNMENT: usize = { #alignment x };
@@ -250,6 +260,7 @@ pub fn derive_serialize(input: TokenStream) -> TokenStream {
 			fn write(&self, ser: &mut #crate_path::ser::Bin1Serializer)
 				-> Result<(), #crate_path::ser::SerializeError>
 			{
+				#configure_serializer
 				#log_write
 				#write_fields
 				ser.align_to(<Self as #crate_path::ser::Aligned>::ALIGNMENT);

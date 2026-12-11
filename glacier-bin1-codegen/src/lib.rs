@@ -317,7 +317,13 @@ fn process_types(types: Types) -> RustTypes {
 	}
 }
 
-pub fn generate(scope: &mut Scope, types_json: &str, custom_types_json: &str, to_generate: &[&[&str]]) {
+pub fn generate(
+	no_inline_arrays: bool,
+	scope: &mut Scope,
+	types_json: &str,
+	custom_types_json: &str,
+	to_generate: &[&[&str]]
+) {
 	let RustTypes { mut structs, mut enums } = process_types(serde_json::from_str(types_json).unwrap());
 	let RustTypes {
 		structs: mut custom_structs,
@@ -341,7 +347,7 @@ pub fn generate(scope: &mut Scope, types_json: &str, custom_types_json: &str, to
 
 	for ty in to_generate.concat() {
 		if let Some(pos) = structs.iter().position(|x| x.type_id == ty) {
-			struct_queue.push_back((structs.remove(pos), false));
+			struct_queue.push_back((structs.remove(pos), false, true));
 		}
 
 		if ty == "enums" {
@@ -358,7 +364,8 @@ pub fn generate(scope: &mut Scope, types_json: &str, custom_types_json: &str, to
 			alignment,
 			..
 		},
-		is_variant
+		is_variant,
+		is_top_level
 	)) = struct_queue.pop_front()
 	{
 		let is_variant = is_variant || known_variants.contains(&type_id);
@@ -386,7 +393,7 @@ pub fn generate(scope: &mut Scope, types_json: &str, custom_types_json: &str, to
 				if ty == "ZVariant" || ty == "SEntityTemplateProperty" {
 					for ty in &known_variants {
 						if let Some(pos) = structs.iter().position(|x| x.type_id == *ty) {
-							struct_queue.push_back((structs.remove(pos), true));
+							struct_queue.push_back((structs.remove(pos), true, false));
 						}
 					}
 
@@ -402,7 +409,7 @@ pub fn generate(scope: &mut Scope, types_json: &str, custom_types_json: &str, to
 				} else if ty == "ZResourceIDNoFixup" || ty == "ZRuntimeResourceIDNoFixup" {
 					scope.import("glacier_bin1_core::types::resource", "WithoutFixup");
 				} else if let Some(pos) = structs.iter().position(|x| x.rust_name == *ty) {
-					struct_queue.push_back((structs.remove(pos), is_variant));
+					struct_queue.push_back((structs.remove(pos), is_variant, false));
 				} else if let Some(pos) = enums.iter().position(|x| x.rust_name == *ty) {
 					scope.import("glacier_bin1_core::types::enums", "define_enum");
 					enum_queue.push(enums.remove(pos));
@@ -424,11 +431,19 @@ pub fn generate(scope: &mut Scope, types_json: &str, custom_types_json: &str, to
 			.derive("Bin1Deserialize")
 			.vis("pub");
 
-		if let Some(alignment) = alignment {
-			cls.r#macro(format!("#[bin1(crate = glacier_bin1_core, alignment = {alignment})]"));
-		} else {
-			cls.r#macro("#[bin1(crate = glacier_bin1_core)]");
-		}
+		cls.r#macro(format!(
+			"#[bin1(crate = glacier_bin1_core{}{})]",
+			if is_top_level && no_inline_arrays {
+				", inline_arrays = false"
+			} else {
+				""
+			},
+			if let Some(alignment) = alignment {
+				format!(", alignment = {alignment}")
+			} else {
+				"".into()
+			}
+		));
 
 		if fields.iter().any(|x| x.ty.starts_with('[')) {
 			cls.r#macro("#[serde_as]");
@@ -437,6 +452,7 @@ pub fn generate(scope: &mut Scope, types_json: &str, custom_types_json: &str, to
 		// Need to use macro instead of derive to ensure serde derives are under serde_as
 		cls.r#macro("#[derive(serde::Serialize, serde::Deserialize)]");
 
+		cls.r#macro(format!(r#"#[serde(rename = "{type_id}")]"#));
 		cls.r#macro(format!(r#"#[facet(rename = "{type_id}")]"#));
 
 		for RustField {

@@ -19,3 +19,36 @@ glacier-bin1-h1 = { path = "glacier-bin1-h1" }
 glacier-bin1-h2 = { path = "glacier-bin1-h2" }
 glacier-bin1-h3 = { path = "glacier-bin1-h3" }
 glacier-bin1-fl = { path = "glacier-bin1-fl" }
+
+Inflector = "0.11.4"
+anyhow = "1.0.105"
+bstringify = "0.1.2"
+byteorder = "1.5.1"
+codegen = "0.3.0"
+crc32fast = "1.5.6"
+darling = "0.24.1"
+dynex = "0.1.1"
+dynex_core = "0.1.1"
+ecow = "0.3.0"
+equivalent = "1.0.2"
+facet = "0.46.5"
+glacier-commons = { git = "https://github.com/atampy25/glacier-commons" }
+glacier-ini = "1.0.0"
+identity-hash = "0.1.0"
+lazy-regex = "3.4.1"
+linkme = "0.3.38"
+mident = "0.0.1"
+papaya = "0.2.3"
+quote = "1.0.40"
+rand = "0.10.5"
+rapidhash = "4.4.1"
+rayon = "1.12.0"
+rpkg-rs = { git = "https://github.com/dafitius/rpkg-rs", branch = "v2" }
+serde = "1.0.230"
+serde_json = "1.0.157"
+serde_json_borrow = "0.9.0"
+serde_with = "3.25.0"
+static_init = "1.0.4"
+syn = "3.0.10"
+thiserror = "2.0.21"
+tracing = "0.1.41"

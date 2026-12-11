@@ -66,7 +66,6 @@ impl<T> Bin1Sized for Owned<T> {
 }
 
 impl<T: Bin1Deserialize> Bin1Deserialize for Owned<T> {
-	#[tryvial::try_fn]
 	fn read(de: &mut crate::de::Bin1Deserializer) -> Result<Self, crate::de::DeserializeError> {
 		let ptr = de.read_u64()?;
 		let pos = de.position();
@@ -75,10 +74,10 @@ impl<T: Bin1Deserialize> Bin1Deserialize for Owned<T> {
 		let value = T::read(de)?;
 		de.seek_from_start(pos)?;
 
-		Self {
+		Ok(Self {
 			value,
 			identity: rand::random()
-		}
+		})
 	}
 }
 
@@ -145,15 +144,14 @@ pub mod WithZeroNull {
 	}
 
 	impl<T: Bin1Deserialize + 'static + Send + Sync> Bin1Deserialize for De<T> {
-		#[tryvial::try_fn]
 		fn read(de: &mut crate::de::Bin1Deserializer) -> Result<Self, crate::de::DeserializeError> {
 			let ptr = de.read_u64()?;
 
 			if ptr == 0 {
-				De(None)
+				Ok(De(None))
 			} else {
 				de.seek_relative(-8)?;
-				De(Some(de.read_pointer(T::read)?))
+				Ok(De(Some(de.read_pointer(T::read)?)))
 			}
 		}
 	}

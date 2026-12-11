@@ -1,7 +1,5 @@
 use std::mem::MaybeUninit;
 
-use tryvial::try_fn;
-
 use crate::{
 	de::{Bin1Deserialize, Bin1Sized},
 	ser::{Aligned, Bin1Serialize, Bin1Serializer, SerializeError}
@@ -176,7 +174,6 @@ impl<T> Bin1Sized for Vec<T> {
 }
 
 impl<T: Bin1Deserialize + Bin1Sized> Bin1Deserialize for Vec<T> {
-	#[try_fn]
 	fn read(de: &mut crate::de::Bin1Deserializer) -> Result<Self, crate::de::DeserializeError> {
 		#[cfg(feature = "debug-log")]
 		eprintln!("0x{:6X}: reading Vec<{}>", de.position(), std::any::type_name::<T>());
@@ -209,7 +206,7 @@ impl<T: Bin1Deserialize + Bin1Sized> Bin1Deserialize for Vec<T> {
 			}
 
 			de.seek_from_start(end_pos)?;
-			result
+			Ok(result)
 		} else {
 			let start = de.read_u64()?;
 			let end = de.read_u64()?;
@@ -241,7 +238,7 @@ impl<T: Bin1Deserialize + Bin1Sized> Bin1Deserialize for Vec<T> {
 
 			// Seek past the allocation end pointer
 			de.seek_from_start(end_pos)?;
-			result
+			Ok(result)
 		}
 	}
 }
@@ -318,7 +315,6 @@ pub mod TArrayRef {
 	}
 
 	impl<T: Bin1Deserialize + Bin1Sized> Bin1Deserialize for De<T> {
-		#[tryvial::try_fn]
 		fn read(de: &mut crate::de::Bin1Deserializer) -> Result<Self, crate::de::DeserializeError> {
 			let start = de.read_u64()?;
 			let end = de.read_u64()?;
@@ -342,7 +338,7 @@ pub mod TArrayRef {
 
 			de.seek_from_start(pos)?;
 
-			De(result)
+			Ok(De(result))
 		}
 	}
 }
@@ -419,7 +415,6 @@ pub mod ZHMPtrLen {
 	}
 
 	impl<T: Bin1Deserialize> Bin1Deserialize for De<T> {
-		#[tryvial::try_fn]
 		fn read(de: &mut crate::de::Bin1Deserializer) -> Result<Self, crate::de::DeserializeError> {
 			let start = de.read_u64()?;
 			let len = de.read_u64()?;
@@ -440,7 +435,7 @@ pub mod ZHMPtrLen {
 
 			de.seek_from_start(pos)?;
 
-			De(result)
+			Ok(De(result))
 		}
 	}
 }

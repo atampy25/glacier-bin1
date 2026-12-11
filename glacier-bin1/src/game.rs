@@ -1,6 +1,3 @@
-#[cfg(all(feature = "TEMP", feature = "TBLU"))]
-pub mod conversion;
-
 #[cfg(feature = "glacier-commons")]
 macro_rules! implement_trait {
 	($ty:ty, $res_ty:literal) => {

@@ -8,7 +8,6 @@ use std::{
 use byteorder::{BigEndian, LittleEndian, ReadBytesExt};
 use ecow::EcoString;
 use thiserror::Error;
-use tryvial::try_fn;
 
 use crate::{ser::Aligned, types::variant::Variant};
 
@@ -75,13 +74,12 @@ impl<'a> Bin1Deserializer<'a> {
 		}
 	}
 
-	#[try_fn]
 	pub fn align_to(&mut self, alignment: usize) -> Result<(), DeserializeError> {
 		self.buffer
 			.seek_relative(((alignment - ((self.buffer.position() - 0x10) as usize % alignment)) % alignment) as i64)?;
+		Ok(())
 	}
 
-	#[try_fn]
 	#[cfg_attr(feature = "tracing", tracing::instrument(skip_all))]
 	pub fn init(&mut self) -> Result<(), DeserializeError> {
 		let mut magic = [0u8; 4];
@@ -140,56 +138,47 @@ impl<'a> Bin1Deserializer<'a> {
 		}
 
 		self.buffer.seek(SeekFrom::Start(data_start))?;
+		Ok(())
 	}
 
-	#[try_fn]
 	pub fn read_u8(&mut self) -> Result<u8, DeserializeError> {
-		self.buffer.read_u8()?
+		Ok(self.buffer.read_u8()?)
 	}
 
-	#[try_fn]
 	pub fn read_u16(&mut self) -> Result<u16, DeserializeError> {
-		self.buffer.read_u16::<LittleEndian>()?
+		Ok(self.buffer.read_u16::<LittleEndian>()?)
 	}
 
-	#[try_fn]
 	pub fn read_u32(&mut self) -> Result<u32, DeserializeError> {
-		self.buffer.read_u32::<LittleEndian>()?
+		Ok(self.buffer.read_u32::<LittleEndian>()?)
 	}
 
-	#[try_fn]
 	pub fn read_u64(&mut self) -> Result<u64, DeserializeError> {
-		self.buffer.read_u64::<LittleEndian>()?
+		Ok(self.buffer.read_u64::<LittleEndian>()?)
 	}
 
-	#[try_fn]
 	pub fn read_i8(&mut self) -> Result<i8, DeserializeError> {
-		self.buffer.read_i8()?
+		Ok(self.buffer.read_i8()?)
 	}
 
-	#[try_fn]
 	pub fn read_i16(&mut self) -> Result<i16, DeserializeError> {
-		self.buffer.read_i16::<LittleEndian>()?
+		Ok(self.buffer.read_i16::<LittleEndian>()?)
 	}
 
-	#[try_fn]
 	pub fn read_i32(&mut self) -> Result<i32, DeserializeError> {
-		self.buffer.read_i32::<LittleEndian>()?
+		Ok(self.buffer.read_i32::<LittleEndian>()?)
 	}
 
-	#[try_fn]
 	pub fn read_i64(&mut self) -> Result<i64, DeserializeError> {
-		self.buffer.read_i64::<LittleEndian>()?
+		Ok(self.buffer.read_i64::<LittleEndian>()?)
 	}
 
-	#[try_fn]
 	pub fn read_f32(&mut self) -> Result<f32, DeserializeError> {
-		self.buffer.read_f32::<LittleEndian>()?
+		Ok(self.buffer.read_f32::<LittleEndian>()?)
 	}
 
-	#[try_fn]
 	pub fn read_f64(&mut self) -> Result<f64, DeserializeError> {
-		self.buffer.read_f64::<LittleEndian>()?
+		Ok(self.buffer.read_f64::<LittleEndian>()?)
 	}
 
 	pub fn position(&self) -> u64 {
@@ -200,17 +189,15 @@ impl<'a> Bin1Deserializer<'a> {
 		self.buffer.get_ref().len()
 	}
 
-	#[try_fn]
 	pub fn seek_from_start(&mut self, offset: u64) -> Result<u64, DeserializeError> {
-		self.buffer.seek(SeekFrom::Start(offset))?
+		Ok(self.buffer.seek(SeekFrom::Start(offset))?)
 	}
 
-	#[try_fn]
 	pub fn seek_relative(&mut self, offset: i64) -> Result<(), DeserializeError> {
-		self.buffer.seek_relative(offset)?
+		self.buffer.seek_relative(offset)?;
+		Ok(())
 	}
 
-	#[try_fn]
 	pub fn read_type(&mut self) -> Result<&str, DeserializeError> {
 		#[cfg(feature = "debug-log")]
 		eprintln!("0x{:6X}: reading type", self.position());
@@ -221,10 +208,9 @@ impl<'a> Bin1Deserializer<'a> {
 		self.type_names
 			.get(&(id as u32))
 			.copied()
-			.ok_or(DeserializeError::NoSuchTypeID(id))?
+			.ok_or(DeserializeError::NoSuchTypeID(id))
 	}
 
-	#[try_fn]
 	pub fn read_zstring(&mut self) -> Result<EcoString, DeserializeError> {
 		#[cfg(feature = "debug-log")]
 		eprintln!("0x{:6X}: reading ZString", self.position());
@@ -235,21 +221,21 @@ impl<'a> Bin1Deserializer<'a> {
 		let ptr = self.buffer.read_u64::<LittleEndian>()?;
 
 		if let Some(parsed) = self.parsed_strings.get(&ptr) {
-			parsed.clone()
+			Ok(parsed.clone())
 		} else {
 			let start = ptr as usize + 0x10;
-
-			str::from_utf8(
+			let result = EcoString::from(str::from_utf8(
 				self.buffer
 					.get_ref()
 					.get(start..start + len as usize)
 					.ok_or(DeserializeError::StringTooLarge)?
-			)?
-			.into()
+			)?);
+			self.parsed_strings.insert(ptr, result.clone());
+
+			Ok(result)
 		}
 	}
 
-	#[try_fn]
 	pub fn read_pointer<T: Any + Send + Sync>(
 		&mut self,
 		parser: impl FnOnce(&mut Bin1Deserializer) -> Result<T, DeserializeError>
@@ -261,7 +247,7 @@ impl<'a> Bin1Deserializer<'a> {
 		let ptr = self.buffer.read_u64::<LittleEndian>()?;
 
 		if let Some(parsed) = self.parsed_pointers.get(&ptr) {
-			parsed.clone().downcast::<T>().unwrap()
+			Ok(parsed.clone().downcast::<T>().unwrap())
 		} else {
 			let pos = self.buffer.position();
 
@@ -275,11 +261,10 @@ impl<'a> Bin1Deserializer<'a> {
 			let result = Arc::new(result);
 			self.parsed_pointers.insert(ptr, result.clone());
 
-			result
+			Ok(result)
 		}
 	}
 
-	#[try_fn]
 	pub fn read_variant_ptr(
 		&mut self,
 		parser: impl FnOnce(&mut Bin1Deserializer) -> Result<Arc<dyn Variant>, DeserializeError>
@@ -291,7 +276,7 @@ impl<'a> Bin1Deserializer<'a> {
 		let ptr = self.buffer.read_u64::<LittleEndian>()?;
 
 		if let Some(parsed) = self.parsed_variants.get(&ptr) {
-			parsed.clone()
+			Ok(parsed.clone())
 		} else {
 			let pos = self.buffer.position();
 
@@ -304,7 +289,7 @@ impl<'a> Bin1Deserializer<'a> {
 
 			self.parsed_variants.insert(ptr, result.clone());
 
-			result
+			Ok(result)
 		}
 	}
 }
