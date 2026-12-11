@@ -241,7 +241,7 @@ pub fn derive_serialize(input: TokenStream) -> TokenStream {
 
 	let configure_serializer = if let Some(inline_arrays) = root_attrs.inline_arrays {
 		quote! {
-			ser.with_inline_arrays(#inline_arrays);
+			ser.set_inline_arrays(#inline_arrays);
 		}
 	} else {
 		quote! {}

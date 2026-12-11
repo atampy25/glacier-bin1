@@ -105,6 +105,10 @@ impl Bin1Serializer {
 		self
 	}
 
+	pub fn set_inline_arrays(&mut self, enabled: bool) {
+		self.inline_arrays = enabled;
+	}
+
 	pub fn align_to(&mut self, alignment: usize) {
 		let padding = alignment - ((self.buffer.len() - 0x10) % alignment);
 		if padding < alignment {
