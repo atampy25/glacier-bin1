@@ -265,11 +265,9 @@ impl Deref for ZVariant {
 
 impl DerefMut for ZVariant {
 	fn deref_mut(&mut self) -> &mut Self::Target {
-		if let Some(value) = Arc::get_mut(&mut self.value) {
-			return value;
+		if Arc::get_mut(&mut self.value).is_none() {
+			self.value = self.value.clone_underlying();
 		}
-
-		self.value = self.value.clone_underlying();
 		Arc::get_mut(&mut self.value).expect("Exclusive access to new Arc is unavailable")
 	}
 }
