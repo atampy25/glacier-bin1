@@ -44,6 +44,7 @@ rand = "0.10.5"
 rapidhash = "4.4.1"
 rayon = "1.12.0"
 rpkg-rs = { git = "https://github.com/dafitius/rpkg-rs", branch = "v2" }
+rustversion = "1.0.23"
 serde = "1.0.230"
 serde_json = "1.0.157"
 serde_json_borrow = "0.9.0"

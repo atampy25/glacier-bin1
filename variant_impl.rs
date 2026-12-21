@@ -264,12 +264,27 @@ impl Deref for ZVariant {
 }
 
 impl DerefMut for ZVariant {
+	// Accepted from nightly-2026-08-06 on, when Polonius alpha was enabled (rust-lang/rust#159343).
+	// rustversion compares rustc's commit date, a day before the nightly's name, hence 2026-08-05.
+	// When Polonius reaches stable, add `since(<that version>)` to both conditions.
+	#[rustversion::all(nightly, since(2026-08-05))]
 	fn deref_mut(&mut self) -> &mut Self::Target {
 		if let Some(value) = Arc::get_mut(&mut self.value) {
 			return value;
 		}
 
 		self.value = self.value.clone_underlying();
+		Arc::get_mut(&mut self.value).expect("Exclusive access to new Arc is unavailable")
+	}
+
+	// Otherwise: check, then borrow. Slightly slower, as it costs a second `Arc::get_mut` when
+	// the value is already unique.
+	#[rustversion::not(all(nightly, since(2026-08-05)))]
+	fn deref_mut(&mut self) -> &mut Self::Target {
+		if Arc::get_mut(&mut self.value).is_none() {
+			self.value = self.value.clone_underlying();
+		}
+
 		Arc::get_mut(&mut self.value).expect("Exclusive access to new Arc is unavailable")
 	}
 }
