@@ -21,6 +21,7 @@ facet.workspace = true
 equivalent.workspace = true
 rapidhash = { workspace = true, features = ["unsafe", "rand"] }
 serde_json_borrow.workspace = true
+rustversion.workspace = true
 
 [build-dependencies]
 glacier-bin1-codegen.workspace = true
